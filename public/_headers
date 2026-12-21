@@ -1,0 +1,17 @@
+# Response headers for Cloudflare Workers static assets. Rules for different paths are combined.
+
+# No other site may show the game in a frame.
+/*
+  Content-Security-Policy: frame-ancestors 'none'; object-src 'none'; base-uri 'self'
+  X-Content-Type-Options: nosniff
+
+# The service worker must be checked for updates on every visit, or a new version can't reach the iPad.
+/sw.js
+  Cache-Control: no-cache
+
+# Built scripts and styles have a content hash in their names, so they never change.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/manifest.webmanifest
+  Content-Type: application/manifest+json

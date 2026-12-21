@@ -1,0 +1,14 @@
+// Cloudflare Workers serves the built game from dist/ as static assets. There is no Worker script.
+// Workers Builds runs `npm test && npm run build`, then `npx wrangler deploy` on main and
+// `npx wrangler preview` on other branches. Headers are in public/_headers.
+{
+	"$schema": "./node_modules/wrangler/config-schema.json",
+	"name": "whisker-trap",
+	"compatibility_date": "2026-12-21",
+	"assets": {
+		"directory": "./dist"
+	},
+	// Branch previews live at <branch>-whisker-trap.jaycackowski.workers.dev, which Cloudflare marks noindex.
+	"workers_dev": true,
+	"preview_urls": true
+}

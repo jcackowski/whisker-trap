@@ -5,6 +5,9 @@ dist/
 *.log
 
 # Tools
-.netlify
 /.playwright-cli
 /.scratch
+
+# Cloudflare
+.wrangler
+.dev.vars*
