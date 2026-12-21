@@ -53,12 +53,16 @@ interface Events {
     target: LevelNumber;
   };
   change_setting: {
-    /** The setting. */
-    target: "cat_speed" | "arrow_buttons" | "swipe" | "buttons_side" | "sound";
+    /** The setting. Never `swipe` or `arrow_buttons`: they are retired (see the tracking plan). */
+    target: "cat_speed" | "buttons_side" | "sound";
     /** Its new value. */
     variant: "slow" | "normal" | "fast" | "on" | "off" | "left" | "right";
   };
   app_install: Record<never, never>;
+  use_gamepad: {
+    /** standard: the browser knows the controller's layout; other: it doesn't. Sent once a page load, on first use. */
+    variant: "standard" | "other";
+  };
 }
 
 /**

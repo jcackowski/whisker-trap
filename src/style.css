@@ -69,7 +69,8 @@ button {
   touch-action: none;
 }
 
-:focus-visible {
+:focus-visible,
+.pad :focus {
   outline: 4px solid var(--cream);
   outline-offset: 3px;
 }
@@ -233,10 +234,6 @@ button {
     "left hub right"
     ". down .";
   filter: drop-shadow(0 10px 12px rgb(0 0 0 / 0.35));
-}
-
-.app[data-controls-dpad="off"] .dpad {
-  visibility: hidden;
 }
 
 .dpad-btn {
@@ -479,7 +476,8 @@ button {
   stroke-linecap: round;
 }
 
-.update-banner :focus-visible {
+.update-banner :focus-visible,
+.pad .update-banner :focus {
   outline-color: var(--plum);
 }
 

@@ -2,8 +2,6 @@ export type Speed = "slow" | "normal" | "fast";
 
 export interface Settings {
   speed: Speed;
-  dpad: boolean;
-  swipe: boolean;
   dpadSide: "left" | "right";
   sound: boolean;
 }
@@ -20,7 +18,7 @@ export const CAT_INTERVAL: Record<Speed, number> = { slow: 900, normal: 650, fas
 const SETTINGS_KEY = "whisker-trap.settings";
 const PROGRESS_KEY = "whisker-trap.progress";
 
-const DEFAULT_SETTINGS: Settings = { speed: "slow", dpad: true, swipe: true, dpadSide: "right", sound: true };
+const DEFAULT_SETTINGS: Settings = { speed: "slow", dpadSide: "right", sound: true };
 const DEFAULT_PROGRESS: Progress = { level: 0, best: 0 };
 
 function load<T extends object>(key: string, fallback: T): T {

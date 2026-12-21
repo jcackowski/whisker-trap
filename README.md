@@ -24,10 +24,10 @@ There are five levels: the Pantry, Cellar, Garden, Parlour and Kitchen.
 | | |
 |---|---|
 | Arrow buttons | Tap to step, hold to keep moving |
-| Swipe | Swipe anywhere in a direction; swipe and hold to keep moving |
 | Keyboard | Arrow keys or WASD to move, P or Escape to pause |
+| Gamepad | D-pad or left stick to move, Start to pause, Y for Finish level. In menus, the D-pad picks a button, A presses it and B goes back. Works on a Steam Deck. |
 
-Settings, under pause, change the cats' speed (slow, normal or fast), turn the arrow buttons or swiping off, move the buttons to the left, and turn the sound off.
+Settings, under pause, change the cats' speed (slow, normal or fast), move the arrow buttons to the left, and turn the sound off.
 
 ## Install on an iPad
 

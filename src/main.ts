@@ -1,6 +1,7 @@
 import { LEVELS } from "./game/levels.ts";
 import { LEVEL_BONUS, START_LIVES, createGame, finishLevel, heat, move, tick, transpose } from "./game/rules.ts";
 import type { Dir, GameEvent, State } from "./game/types.ts";
+import { Gamepads, type PadButton } from "./gamepad.ts";
 import { Input } from "./input.ts";
 import { Renderer } from "./render.ts";
 import { SPRITE_PX } from "./sprites.ts";
@@ -61,7 +62,6 @@ function layout(): void {
   const portrait = window.innerHeight > window.innerWidth * 1.05;
   app.dataset.layout = portrait ? "portrait" : "landscape";
   app.dataset.dpadSide = settings.dpadSide;
-  app.dataset.controlsDpad = settings.dpad ? "on" : "off";
 
   const dpr = window.devicePixelRatio || 1;
   const w = boardArea.clientWidth * dpr;
@@ -287,14 +287,12 @@ function showSettings(back: () => void): void {
     body.append(row);
   };
   group<Speed>("Cat speed", "cat_speed", [["slow", "Slow"], ["normal", "Normal"], ["fast", "Fast"]], () => settings.speed, (v) => (settings.speed = v));
-  group<boolean>("Arrow buttons", "arrow_buttons", [[true, "On"], [false, "Off"]], () => settings.dpad, (v) => (settings.dpad = v));
-  group<boolean>("Swipe to move", "swipe", [[true, "On"], [false, "Off"]], () => settings.swipe, (v) => (settings.swipe = v));
   group<"left" | "right">("Buttons on the", "buttons_side", [["left", "Left"], ["right", "Right"]], () => settings.dpadSide, (v) => (settings.dpadSide = v));
   group<boolean>("Sound", "sound", [[true, "On"], [false, "Off"]], () => settings.sound, (v) => (settings.sound = v));
   showOverlay({ title: "Settings", body, actions: [{ label: "Done", track: "settings_done", primary: true, onClick: back }] });
 }
 
-type SettingName = "cat_speed" | "arrow_buttons" | "swipe" | "buttons_side" | "sound";
+type SettingName = "cat_speed" | "buttons_side" | "sound";
 
 /** A setting's value as reported: on or off for switches, its own name otherwise. */
 function settingValue(value: string | boolean): "slow" | "normal" | "fast" | "on" | "off" | "left" | "right" {
@@ -304,8 +302,6 @@ function settingValue(value: string | boolean): "slow" | "normal" | "fast" | "on
 }
 
 function applySettings(): void {
-  input.dpadEnabled = settings.dpad;
-  input.swipeEnabled = settings.swipe;
   sound.enabled = settings.sound;
   state = { ...state, catInterval: CAT_INTERVAL[settings.speed] };
   layout();
@@ -411,7 +407,12 @@ function playSound(e: GameEvent): void {
 
 const input = new Input(
   {
-    onMove(dir) {
+    onMove(dir, source) {
+      if (source === "pad") usingPad(true);
+      if (overlay.hidden === false) {
+        if (source === "pad") moveMenuFocus(dir);
+        return;
+      }
       if (screen !== "playing") return;
       facing = dir;
       sound.unlock();
@@ -423,10 +424,89 @@ const input = new Input(
     },
   },
   $("dpad"),
-  boardArea,
 );
-input.dpadEnabled = settings.dpad;
-input.swipeEnabled = settings.swipe;
+
+// ---- Gamepad ----
+
+/** Shows focus rings while a gamepad is in use; a touch, click or key hands back to the browser's own rules. */
+function usingPad(on: boolean): void {
+  document.documentElement.classList.toggle("pad", on);
+}
+window.addEventListener("pointerdown", () => usingPad(false), true);
+window.addEventListener("keydown", () => usingPad(false), true);
+
+/** The menu's buttons that can be reached now. */
+function menuButtons(): HTMLButtonElement[] {
+  return [...overlay.querySelectorAll<HTMLButtonElement>("button")].filter((b) => !b.disabled && b.offsetParent !== null);
+}
+
+function focusedMenuButton(): HTMLButtonElement | null {
+  const el = document.activeElement;
+  return el instanceof HTMLButtonElement && menuButtons().includes(el) ? el : null;
+}
+
+function focusFirstMenuButton(): void {
+  (overlayActions.querySelector<HTMLButtonElement>(".btn-primary, .btn") ?? menuButtons()[0])?.focus({ preventScroll: true });
+}
+
+/** Moves focus to the nearest menu button in that direction on screen, so rows of choices and lists both work. */
+function moveMenuFocus(dir: Dir): void {
+  const current = focusedMenuButton();
+  if (!current) return focusFirstMenuButton();
+  const centre = (b: HTMLElement) => {
+    const r = b.getBoundingClientRect();
+    return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+  };
+  const from = centre(current);
+  let best: HTMLButtonElement | null = null;
+  let bestScore = Infinity;
+  for (const b of menuButtons()) {
+    if (b === current) continue;
+    const to = centre(b);
+    const dx = to.x - from.x;
+    const dy = to.y - from.y;
+    const along = dir === "up" ? -dy : dir === "down" ? dy : dir === "left" ? -dx : dx;
+    const across = dir === "up" || dir === "down" ? Math.abs(dx) : Math.abs(dy);
+    if (along < 1) continue;
+    // Left and right stay within the row.
+    if ((dir === "left" || dir === "right") && Math.abs(dy) > current.offsetHeight / 2) continue;
+    const score = along + across * 2;
+    if (score < bestScore) {
+      bestScore = score;
+      best = b;
+    }
+  }
+  best?.focus({ preventScroll: true });
+}
+
+function onPadButton(button: PadButton): void {
+  usingPad(true);
+  sound.unlock();
+  if (screen === "playing" && overlay.hidden) {
+    if (button === "start") pause();
+    else if (button === "y" && !finishBtn.hidden) finishBtn.click();
+    return;
+  }
+  if (button === "b") {
+    const done = menuButtons().find((b) => b.dataset.track === "settings_done");
+    if (done) done.click();
+    else if (screen === "paused") resume();
+    return;
+  }
+  if (button === "start" && screen === "paused" && !menuButtons().some((b) => b.dataset.track === "settings_done")) {
+    resume();
+    return;
+  }
+  const current = focusedMenuButton();
+  if (current) current.click();
+  else focusFirstMenuButton();
+}
+
+const gamepads = new Gamepads({
+  onDir: (dir) => input.setPad(dir),
+  onButton: onPadButton,
+  onFirstUse: (mapping) => track("use_gamepad", { variant: mapping }),
+});
 
 finishBtn.addEventListener("click", () => {
   if (screen !== "playing") return;
@@ -447,6 +527,7 @@ let last = performance.now();
 function frame(now: number): void {
   const dt = Math.min(100, now - last);
   last = now;
+  gamepads.poll();
   if (screen === "playing") apply(tick(state, dt), now);
   renderer.draw(state, now, facing);
   requestAnimationFrame(frame);
