@@ -8,6 +8,7 @@
 	"assets": {
 		"directory": "./dist"
 	},
+	"routes": [{ "pattern": "whiskertrap.jaycackowski.com", "custom_domain": true }],
 	// Branch previews live at <branch>-whisker-trap.jaycackowski.workers.dev, which Cloudflare marks noindex.
 	"workers_dev": true,
 	"preview_urls": true
