@@ -39,4 +39,4 @@ An original game inspired by the classic Rodent's Revenge, and by [Extreme Roden
 
 ## License
 
-Copyright (C) 2026 jcackowski. Licensed under the [GNU Affero General Public License v3.0](LICENSE): if you share a modified version, or let people use one over a network, you have to offer them its source code.
+Whisker Trap is licensed under [AGPL-3.0](LICENSE). © Jay Cackowski.
