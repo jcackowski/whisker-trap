@@ -1,14 +1,21 @@
-// Cloudflare Workers serves the built game from dist/ as static assets. There is no Worker script.
-// Workers Builds runs `npm test && npm run build`, then `npx wrangler deploy` on main and
-// `npx wrangler preview` on other branches. Headers are in public/_headers.
+// Cloudflare Workers serves the built game from dist/ as static assets. worker/index.js stores usage events and
+// answers requests for missing files and pages. Workers Builds runs `npm test && npm run build`, then
+// `npx wrangler deploy` on main and `npx wrangler preview` on other branches. Headers are in public/_headers.
 {
 	"$schema": "./node_modules/wrangler/config-schema.json",
 	"name": "whisker-trap",
 	"compatibility_date": "2026-12-21",
+	"main": "./worker/index.js",
 	"assets": {
 		"directory": "./dist"
 	},
 	"routes": [{ "pattern": "whiskertrap.jaycackowski.com", "custom_domain": true }],
+	// Usage events (worker/events.js). The dataset is made by the first write and keeps three months.
+	"analytics_engine_datasets": [{ "binding": "EVENTS", "dataset": "whisker_trap_events" }],
+	// Batches of events accepted per minute at each Cloudflare location, from everyone together.
+	"ratelimits": [{ "name": "EVENTS_LIMIT", "namespace_id": "5300", "simple": { "limit": 60, "period": 60 } }],
+	// Branch previews get none of the bindings above, so they record no events.
+	"previews": {},
 	// Branch previews live at <branch>-whisker-trap.jaycackowski.workers.dev, which Cloudflare marks noindex.
 	"workers_dev": true,
 	"preview_urls": true

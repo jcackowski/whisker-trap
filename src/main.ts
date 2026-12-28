@@ -533,6 +533,8 @@ function frame(now: number): void {
   requestAnimationFrame(frame);
 }
 
+// Before the title, so its page view is counted; after the visibilitychange listener above, so hiding the page queues
+// the paused screen before the last batch goes out.
 startTracking();
 layout();
 updateHud();
