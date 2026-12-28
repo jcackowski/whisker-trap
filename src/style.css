@@ -541,6 +541,16 @@ button {
   color: var(--plum);
 }
 
+.source-link {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  min-height: var(--target-min);
+  font-size: var(--step-0);
+  color: var(--cream-dim);
+  text-underline-offset: 0.2em;
+}
+
 .card:has(.settings) {
   max-height: calc(100dvh - 2 * var(--s-6));
   overflow-y: auto;

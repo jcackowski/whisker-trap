@@ -289,6 +289,13 @@ function showSettings(back: () => void): void {
   group<Speed>("Cat speed", "cat_speed", [["slow", "Slow"], ["normal", "Normal"], ["fast", "Fast"]], () => settings.speed, (v) => (settings.speed = v));
   group<"left" | "right">("Buttons on the", "buttons_side", [["left", "Left"], ["right", "Right"]], () => settings.dpadSide, (v) => (settings.dpadSide = v));
   group<boolean>("Sound", "sound", [[true, "On"], [false, "Off"]], () => settings.sound, (v) => (settings.sound = v));
+  const source = document.createElement("a");
+  source.className = "source-link";
+  source.href = "https://github.com/jcackowski/whisker-trap";
+  source.target = "_blank";
+  source.rel = "noopener noreferrer";
+  source.textContent = "Source code on GitHub";
+  body.append(source);
   showOverlay({ title: "Settings", body, actions: [{ label: "Done", track: "settings_done", primary: true, onClick: back }] });
 }
 
