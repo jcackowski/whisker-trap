@@ -1,4 +1,4 @@
-// Dev-only page (og.html): the 1200x630 link-preview card, saved to public/og-image.png by docs/og-image.js.
+// Dev-only page (og.html): the 1200x630 link-preview card, saved to public/og-image.png by internal/docs/og-image.js.
 // The title and tagline on plum fill the left third; a stretch of mint floor with the game's sprites fills the rest.
 import { THEMES } from "./themes.ts";
 import { drawBlock, drawCat, drawCheese, drawFloor, drawMouse } from "./sprites.ts";

@@ -8,7 +8,7 @@
  * linked.
  *
  * Every event shares the same four slots. What each slot means is per event, documented here and in the tracking plan
- * (`docs/analytics.md`).
+ * (`internal/docs/analytics.md`).
  */
 import {
   EVENTS_PATH,
